@@ -1,0 +1,437 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>ResolveAI | {% block title %}Dashboard{% endblock %}</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #f3f6fa;
+        color: #203044;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .navbar {
+        background: #10263b;
+        color: white;
+        padding: 18px 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+      }
+
+      .logo {
+        font-size: 25px;
+        font-weight: bold;
+      }
+
+      .logo span {
+        color: #52d9c0;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .nav-links a {
+        color: white;
+        text-decoration: none;
+      }
+
+      .container {
+        width: 92%;
+        max-width: 1250px;
+        margin: 35px auto;
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      h1 {
+        font-size: 29px;
+        margin-bottom: 5px;
+      }
+
+      h2 {
+        font-size: 20px;
+        margin-bottom: 15px;
+      }
+
+      h3 {
+        font-size: 17px;
+      }
+
+      .muted {
+        color: #64748b;
+      }
+
+      .card {
+        background: white;
+        border: 1px solid #e1e7ef;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 20px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+        gap: 20px;
+      }
+
+      .stat-card {
+        background: white;
+        border: 1px solid #e1e7ef;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 20px;
+      }
+
+      .stat-number {
+        font-size: 32px;
+        font-weight: bold;
+        margin-top: 8px;
+      }
+
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 0;
+        border-top: 1px solid #e5e7eb;
+        flex-wrap: wrap;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      a {
+        color: #08796c;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .btn {
+        display: inline-block;
+        background: #08796c;
+        color: white;
+        padding: 10px 17px;
+        border-radius: 7px;
+        border: none;
+        cursor: pointer;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .btn:hover {
+        background: #065e55;
+        text-decoration: none;
+      }
+
+      .btn-secondary {
+        background: #e6f4f1;
+        color: #08796c;
+      }
+
+      .btn-secondary:hover {
+        background: #d1ebe6;
+      }
+
+      .logout-btn {
+        background: transparent;
+        color: white;
+        border: 1px solid #8295a8;
+        padding: 7px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .logout-btn:hover {
+        background: #30475c;
+      }
+
+      .table-container {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+      }
+
+      th,
+      td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      th {
+        background: #f6f8fb;
+        color: #526477;
+        font-size: 14px;
+      }
+
+      tr:hover {
+        background: #f8fafc;
+      }
+
+      .badge {
+        display: inline-block;
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 13px;
+        font-weight: 600;
+        background: #e4edf7;
+        color: #315b85;
+      }
+
+      .high {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+
+      .medium {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .low {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .filters {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+      }
+
+      .filters input {
+        flex: 1;
+        min-width: 180px;
+      }
+
+      input,
+      select,
+      textarea {
+        padding: 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 14px;
+        background: white;
+        max-width: 100%;
+      }
+
+      textarea {
+        width: 100%;
+        resize: vertical;
+        margin: 15px 0;
+      }
+
+      .alert {
+        padding: 14px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        background: #e0f2fe;
+      }
+
+      .success {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .error {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+
+      .message-box {
+        padding: 15px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+      }
+
+      .my-message {
+        background: #e0f5ef;
+      }
+
+      .pagination {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .info-label {
+        font-weight: 600;
+        color: #64748b;
+      }
+
+      .empty {
+        padding: 25px;
+        text-align: center;
+        color: #64748b;
+      }
+
+      @media (max-width: 600px) {
+        .navbar {
+          padding: 15px;
+        }
+
+        .container {
+          width: 94%;
+          margin: 20px auto;
+        }
+
+        .card {
+          padding: 16px;
+        }
+
+        .nav-links {
+          gap: 12px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Navigation bar -->
+
+    <nav class="navbar">
+      <div class="logo">Resolve<span>AI</span></div>
+
+      <div class="nav-links">
+        <a href="{% url 'dashboard' %}"> Dashboard </a>
+
+        <span> {{ request.user.username }} </span>
+
+        <form method="POST" action="{% url 'logout' %}">
+          {% csrf_token %}
+
+          <button type="submit" class="logout-btn">Logout</button>
+        </form>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+
+    <main class="container">
+      {% if messages %} {% for message in messages %}
+
+      <div class="alert {{ message.tags }}" role="status">{{ message }}</div>
+
+      {% endfor %} {% endif %} {% block content %} {% endblock %}
+    </main>
+
+    <script>
+      // Automatically refresh pending AI classifications
+      let refreshAttempts = 0;
+      const maximumAttempts = 15;
+
+      async function refreshComplaintTable() {
+        const table = document.getElementById("complaint-table");
+
+        if (!table) return;
+
+        const pending = table.querySelector('[data-ai-pending="true"]');
+
+        // Stop when all complaints have been classified
+        if (!pending) return;
+
+        // Stop after maximum attempts
+        if (refreshAttempts >= maximumAttempts) {
+          const notice = document.createElement("p");
+          notice.className = "muted";
+          notice.textContent =
+            "Some classifications are still unavailable. Refresh later.";
+          table.after(notice);
+          return;
+        }
+
+        refreshAttempts++;
+
+        try {
+          // Retrieve latest dashboard information
+          const response = await fetch(window.location.href, {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+          });
+
+          if (response.redirected) {
+            window.location.reload();
+            return;
+          }
+
+          if (response.ok) {
+            const html = await response.text();
+            const parser = new DOMParser();
+            const documentData = parser.parseFromString(html, "text/html");
+            const updatedTable = documentData.getElementById("complaint-table");
+
+            // Replace only the complaint table
+            if (updatedTable) {
+              table.replaceChildren(...updatedTable.childNodes);
+            }
+          }
+        } catch (error) {
+          console.error("Error refreshing complaint table:", error);
+        }
+
+        // Check again after three seconds
+        setTimeout(refreshComplaintTable, 3000);
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(refreshComplaintTable, 3000);
+      });
+    </script>
+  </body>
+</html>

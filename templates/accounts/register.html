@@ -1,0 +1,61 @@
+<!-- Inherit common HTML structure -->
+{% extends 'base.html' %}
+
+{% block title %}Register | ResolveAI{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="auth-card">
+
+        <h2 class="text-center">ResolveAI</h2>
+
+        <p class="text-center text-muted">
+            Create your customer account
+        </p>
+
+        <!-- Registration form -->
+        <form method="POST">
+
+            <!-- Protect against forged requests -->
+            {% csrf_token %}
+
+            <!-- Display general validation errors -->
+            {{ form.non_field_errors }}
+
+            <!-- Display each registration field -->
+            {% for field in form %}
+
+                <div class="mb-3">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    <!-- Display validation errors -->
+                    <div class="text-danger small">
+                        {{ field.errors }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit"
+                    class="btn btn-primary w-100">
+                Create Account
+            </button>
+
+        </form>
+
+        <p class="text-center mt-3">
+            Already have an account?
+            <a href="{% url 'login' %}">Login</a>
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

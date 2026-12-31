@@ -1,0 +1,163 @@
+{% extends "resolve_panel/base.html" %}
+
+{% block title %}Agent Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <p class="muted">SUPPORT AGENT</p>
+        <h1>Agent Dashboard</h1>
+        <p class="muted">
+            Welcome, {{ request.user.username }}.
+            Manage your assigned complaints.
+        </p>
+    </div>
+</div>
+
+<!-- Dashboard Statistics -->
+<div class="grid">
+    <div class="stat-card">
+        <p class="muted">Total Assigned Complaints</p>
+        <div class="stat-number">{{ total }}</div>
+    </div>
+
+    <div class="stat-card">
+        <p class="muted">High Priority Complaints</p>
+        <div class="stat-number" style="color:#b91c1c;">
+            {{ high }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <p class="muted">Matching Complaints</p>
+        <div class="stat-number">{{ page.paginator.count }}</div>
+    </div>
+</div>
+
+<!-- Assigned Complaints -->
+<div class="card">
+    <h2>Assigned Complaints</h2>
+
+    <!-- Search and Filter -->
+    <form method="GET" class="filters">
+        <input type="search" name="q" value="{{ q }}"
+               placeholder="Search complaint ID or description" maxlength="100">
+
+        <select name="status">
+            <option value="">All Statuses</option>
+
+            {% for value, label in choices %}
+                <option value="{{ value }}"
+                    {% if value|stringformat:"s" == status %}selected{% endif %}>
+                    {{ label }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="btn">Search</button>
+        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Reset</a>
+    </form>
+
+    <!-- Complaint Table -->
+    <div class="table-container" id="complaint-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Complaint ID</th>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for complaint in page %}
+                <tr {% if not complaint.category or not complaint.priority %}data-ai-pending="true"{% endif %}>
+
+                    <td><strong>CMP{{ complaint.id }}</strong></td>
+
+                    <td>
+                        {% if complaint.order_id %}
+                            ORD{{ complaint.order_id }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <strong>{{ complaint.order.product.name|default:"N/A" }}</strong>
+                    </td>
+
+                    <td>{{ complaint.description|truncatechars:45 }}</td>
+
+                    <td>
+                        {{ complaint.get_category_display|default:"Analyzing..." }}
+                    </td>
+
+                    <td>
+                        <span class="badge {{ complaint.priority }}">
+                            {{ complaint.get_priority_display|default:"Analyzing..." }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="badge">
+                            {{ complaint.get_status_display|default:complaint.status }}
+                        </span>
+                    </td>
+
+                    <td>{{ complaint.created_at|date:"d M Y" }}</td>
+
+                    <td>
+                        <a href="{% url 'resolve_case' complaint.id %}" class="btn">
+                            View
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="empty">
+                        {% if total %}
+                            No matching complaints found.
+                        {% else %}
+                            No complaints assigned yet.
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        <div>
+            Page {{ page.number }} of {{ page.paginator.num_pages }}
+        </div>
+
+        <div class="actions">
+            {% if page.has_previous %}
+                <a href="?page={{ page.previous_page_number }}&q={{ q|urlencode }}&status={{ status|urlencode }}"
+                   class="btn btn-secondary">
+                    Previous
+                </a>
+            {% endif %}
+
+            {% if page.has_next %}
+                <a href="?page={{ page.next_page_number }}&q={{ q|urlencode }}&status={{ status|urlencode }}"
+                   class="btn">
+                    Next
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

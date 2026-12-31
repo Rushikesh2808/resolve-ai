@@ -1,0 +1,56 @@
+/* General webpage styling */
+body {
+    background-color: #f1f5f9;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Registration and login container */
+.auth-card {
+    max-width: 450px;
+    margin: 60px auto;
+    padding: 35px;
+    background-color: white;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Project heading */
+.auth-card h2 {
+    color: #2563eb;
+    font-weight: 700;
+}
+
+/* Form labels */
+.auth-card label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+/* Input fields */
+.auth-card input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+/* Highlight selected input */
+.auth-card input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px #dbeafe;
+}
+
+/* Buttons */
+.auth-card button {
+    padding: 11px;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* Links */
+.auth-card a {
+    text-decoration: none;
+    color: #2563eb;
+}

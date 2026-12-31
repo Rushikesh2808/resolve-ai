@@ -1,0 +1,366 @@
+{% extends "resolve_panel/base.html" %} {% block title %} Complaint CMP {{ticket.id }} 
+{% endblock %} {% block content %}
+
+<div class="page-header">
+  <div>
+    <a href="{% url 'dashboard' %}"> ← Back to Dashboard </a>
+
+    <h1>Complaint CMP{{ ticket.id }}</h1>
+
+    <p class="muted">
+      Registered on {{ ticket.created_at|date:"d M Y, h:i A" }}
+    </p>
+  </div>
+
+  <div>
+    <span class="badge">
+      {{ ticket.get_status_display|default:ticket.status }}
+    </span>
+  </div>
+</div>
+
+<!-- Complaint information -->
+
+<div class="grid">
+  <div class="card">
+    <h2>Complaint Details</h2>
+
+    <div class="row">
+      <span class="info-label"> Complaint ID </span>
+
+      <strong> CMP{{ ticket.id }} </strong>
+    </div>
+
+    <div class="row">
+      <span class="info-label"> Order ID </span>
+
+      <strong>
+        {% if ticket.order_id %} ORD{{ ticket.order_id }} {% else %} Not
+        Available {% endif %}
+      </strong>
+    </div>
+
+    <div class="row">
+      <span class="info-label"> Category </span>
+
+      <span> {{ ticket.get_category_display|default:"Pending" }} </span>
+    </div>
+
+    <div class="row">
+      <span class="info-label"> Priority </span>
+
+      <span class="badge {{ ticket.priority }}">
+        {{ ticket.get_priority_display|default:"Pending" }}
+      </span>
+    </div>
+
+    <div class="row">
+      <span class="info-label"> Status </span>
+
+      <span class="badge">
+        {{ ticket.get_status_display|default:ticket.status }}
+      </span>
+    </div>
+  </div>
+
+  <!-- AI analysis -->
+
+  <div class="card">
+    <h2>AI Analysis</h2>
+
+    <div class="row">
+      <span class="info-label"> Customer Sentiment </span>
+
+      {% if ticket.sentiment == "Negative" %}
+
+      <span class="badge high"> Negative </span>
+
+      {% elif ticket.sentiment == "Positive" %}
+
+      <span class="badge low"> Positive </span>
+
+      {% else %}
+
+      <span class="badge"> {{ ticket.sentiment|default:"Pending" }} </span>
+
+      {% endif %}
+    </div>
+
+    <br />
+
+    <h3>AI Summary</h3>
+
+    <br />
+
+    <p>
+      {{ ticket.summary|default:"Summary unavailable. Please review the original
+      complaint." }}
+    </p>
+  </div>
+</div>
+
+<!-- Associated Order Information -->
+{% if ticket.order %}
+<div class="card">
+  <h2>Associated Order Details</h2>
+
+  <div class="grid">
+    <div>
+      <div class="row">
+        <span class="info-label">Order ID</span>
+        <strong>ORD{{ ticket.order.id }}</strong>
+      </div>
+
+      <div class="row">
+        <span class="info-label">Product Name</span>
+        <strong>{{ ticket.order.product.name }}</strong>
+      </div>
+
+      <div class="row">
+        <span class="info-label">Product Price</span>
+        <strong>₹{{ ticket.order.product.price }}</strong>
+      </div>
+
+      <div class="row">
+        <span class="info-label">Order Date</span>
+        <span>{{ ticket.order.order_date|date:"d M Y" }}</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="row">
+        <span class="info-label">Customer</span>
+        <strong>{{ ticket.customer.username }}</strong>
+      </div>
+
+      <div class="row">
+        <span class="info-label">Order Status</span>
+        <span class="badge">
+          {{ ticket.order.get_status_display|default:ticket.order.status }}
+        </span>
+      </div>
+
+      <div class="row">
+        <span class="info-label">Payment Status</span>
+        <span>
+          {{
+          ticket.order.get_payment_status_display|default:ticket.order.payment_status
+          }}
+        </span>
+      </div>
+
+      <div class="row">
+        <span class="info-label">Refund Status</span>
+        <span>
+          {{
+          ticket.order.get_refund_status_display|default:ticket.order.refund_status
+          }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Original customer complaint -->
+
+<div class="card">
+  <h2>Customer Complaint</h2>
+
+  <p>{{ ticket.description|linebreaksbr }}</p>
+</div>
+
+<!-- Conversation History -->
+<div class="card">
+    <h2>Conversation History</h2>
+
+    {% for msg in thread %}
+        <div class="message-box {% if msg.sender_id == request.user.id %}my-message{% endif %}">
+            <strong>
+                {% if msg.sender_id == request.user.id %}
+                    You
+                {% else %}
+                    {{ msg.sender.username }} (Customer)
+                {% endif %}
+            </strong>
+
+            <small class="muted">
+                {{ msg.sent_at|date:"d M Y, h:i A" }}
+            </small>
+
+            <p>{{ msg.content|linebreaksbr }}</p>
+        </div>
+    {% empty %}
+        <p class="muted">No previous conversations available.</p>
+    {% endfor %}
+</div>
+
+<!-- AI Suggested Response -->
+{% if active %}
+<div class="card" id="reply-section">
+    <h2>Reply to Customer</h2>
+
+    <div id="ai-status">
+        {% if reply_status == "pending" %}
+            <div class="alert">
+                AI is generating a response for the latest customer message...
+            </div>
+        {% elif reply_status == "completed" %}
+            <div class="alert success">
+                AI-generated suggestion available. Review before sending.
+            </div>
+        {% elif reply_status == "failed" %}
+            <div class="alert error">
+                AI suggestion unavailable. Please compose a manual response.
+            </div>
+        {% elif reply_status == "answered" %}
+            <div class="alert">
+                You have already responded to the latest customer message.
+            </div>
+        {% else %}
+            <div class="alert">
+                No AI suggestion available yet.
+            </div>
+        {% endif %}
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <textarea id="reply-text" name="reply" rows="6" maxlength="2000"
+                  placeholder="Write your response here..."
+                  required>{{ suggested_reply|default:"" }}</textarea>
+
+        <div class="actions">
+            <button type="submit" class="btn">Send Reply</button>
+            <button type="button" class="btn btn-secondary" onclick="clearReply()">
+                Clear Response
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function clearReply() {
+        const textarea = document.getElementById("reply-text");
+        textarea.value = "";
+        textarea.focus();
+        textarea.dispatchEvent(new Event("input"));
+    }
+</script>
+
+{% else %}
+<div class="card">
+    <p class="muted">
+        This complaint is no longer active.
+    </p>
+</div>
+{% endif %}
+
+{% if active %}
+<script>
+    const replyBox = document.getElementById("reply-text");
+    const aiStatus = document.getElementById("ai-status");
+
+    let currentMessageId = {{ latest_message_id }};
+    let currentStatus = "{{ reply_status|escapejs }}";
+    let manuallyEdited = false;
+
+    // Protect manually typed responses
+    replyBox.addEventListener("input", function() {
+        manuallyEdited = true;
+    });
+
+    function showStatus(text, type = "") {
+        const notice = document.createElement("div");
+        notice.className = "alert " + type;
+        notice.textContent = text;
+        aiStatus.replaceChildren(notice);
+    }
+
+    async function checkLatestReply() {
+        try {
+            const response = await fetch("{% url 'latest_reply' ticket.id %}", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!response.ok || response.redirected) return;
+
+            const data = await response.json();
+
+            // Customer sent a new message
+            if (data.message_id !== currentMessageId) {
+                if (!manuallyEdited) {
+                    window.location.reload();
+                    return;
+                }
+
+                showStatus(
+                    "A new message arrived. Your current draft is preserved. Review the conversation before sending."
+                );
+
+                return;
+            }
+
+            // AI generation status changed
+            if (data.status !== currentStatus) {
+                currentStatus = data.status;
+
+                if (data.status === "completed") {
+                    if (!manuallyEdited) {
+                        replyBox.value = data.suggestion;
+                        showStatus("AI suggestion ready. Review before sending.", "success");
+                    } else {
+                        showStatus("AI suggestion ready. Your manually entered draft is preserved.");
+                    }
+                } else if (data.status === "pending") {
+                    showStatus("AI is generating a response...");
+                } else if (data.status === "failed") {
+                    showStatus("AI suggestion unavailable. Please reply manually.", "error");
+                }
+            }
+        } catch (error) {
+            console.error("Unable to retrieve AI suggestion:", error);
+        } finally {
+            setTimeout(checkLatestReply, 5000);
+        }
+    }
+
+    setTimeout(checkLatestReply, 5000);
+</script>
+{% endif %}
+
+<!-- Resolve Complaint -->
+{% if ticket.status == "in_progress" %}
+<div class="card">
+    <h2>Resolve Complaint</h2>
+    <p class="muted">Describe the solution provided to the customer.</p>
+
+    <form method="POST" action="{% url 'update_complaint_status' ticket.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="resolve">
+
+        <textarea name="reason" rows="4" maxlength="2000"
+                  placeholder="Enter resolution details..." required></textarea>
+
+        <button type="submit" class="btn" style="background:#15803d;">
+            Mark as Resolved
+        </button>
+    </form>
+</div>
+
+{% elif ticket.status == "resolved" %}
+<div class="card">
+    <h2>Complaint Resolved</h2>
+    <p>Awaiting customer confirmation.</p>
+</div>
+
+{% elif ticket.status == "closed" %}
+<div class="card">
+    <h2>Complaint Closed</h2>
+    <p>The customer has accepted the resolution.</p>
+</div>
+{% endif %}
+
+{% endblock %}

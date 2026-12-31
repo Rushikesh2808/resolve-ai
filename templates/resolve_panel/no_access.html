@@ -1,0 +1,26 @@
+{% extends "resolve_panel/base.html" %} {% block title %} Access Restricted 
+{%endblock %} {% block content %}
+
+<div class="card" style="text-align: center; padding: 50px">
+  <h1 style="color: #b91c1c">Access Restricted</h1>
+
+  <br />
+
+  <p>Your account does not have the required administrative permissions.</p>
+
+  <br />
+
+  <p class="muted">
+    Please contact the system administrator to verify your staff permissions.
+  </p>
+
+  <br />
+
+  <form method="POST" action="{% url 'logout' %}">
+    {% csrf_token %}
+
+    <button type="submit" class="btn">Return to Login</button>
+  </form>
+</div>
+
+{% endblock %}

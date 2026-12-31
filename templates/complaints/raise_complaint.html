@@ -1,0 +1,93 @@
+{% extends 'base.html' %} {% block title %}Raise Complaint | ResolveAI{%endblock%} {% block content %}
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card border-0 shadow-sm p-4">
+        <h3 class="fw-bold mb-2">Raise a Complaint</h3>
+
+        <p class="text-muted">
+          Describe your issue and our support team will assist you.
+        </p>
+
+        <!-- Automatically fetched order details -->
+        <div class="bg-light rounded p-3 mb-4">
+          <h5>Order Details</h5>
+
+          <p>
+            <strong>Order ID:</strong>
+            ORD{{ order.id }}
+          </p>
+
+          <p>
+            <strong>Product:</strong>
+            {{ order.product.name }}
+          </p>
+
+          <p>
+            <strong>Price:</strong>
+            ₹{{ order.product.price }}
+          </p>
+
+          <p>
+            <strong>Order Status:</strong>
+            {{ order.get_status_display }}
+          </p>
+
+          <p>
+            <strong>Payment Status:</strong>
+            {{ order.payment_status }}
+          </p>
+        </div>
+
+        <!-- Complaint registration form -->
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <!-- Complaint description -->
+          <div class="mb-3">
+            <label
+              class="form-label fw-bold"
+              for="{{ form.description.id_for_label }}"
+            >
+              Complaint Description
+            </label>
+
+            {{ form.description }}
+
+            <div class="text-danger">{{ form.description.errors }}</div>
+          </div>
+
+          <!-- Optional image upload -->
+          <div class="mb-4">
+            <label
+              class="form-label fw-bold"
+              for="{{ form.image.id_for_label }}"
+            >
+              Supporting Image (Optional)
+            </label>
+
+            {{ form.image }}
+
+            <small class="text-muted"> Maximum file size: 2 MB </small>
+
+            <div class="text-danger">{{ form.image.errors }}</div>
+          </div>
+
+          <!-- Submit and cancel buttons -->
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              Submit Complaint
+            </button>
+
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+              Cancel
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

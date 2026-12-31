@@ -1,0 +1,174 @@
+{% extends "resolve_panel/base.html" %}
+
+{% block title %}Customer Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <p class="muted">CUSTOMER ACCOUNT</p>
+        <h1>Customer Dashboard</h1>
+        <p class="muted">Welcome, {{ request.user.username }}.</p>
+    </div>
+</div>
+
+<!-- Dashboard Statistics -->
+<div class="grid">
+    <div class="stat-card">
+        <p class="muted">Total Orders</p>
+        <div class="stat-number">{{ total_orders }}</div>
+    </div>
+
+    <div class="stat-card">
+        <p class="muted">Total Complaints</p>
+        <div class="stat-number">{{ total_complaints }}</div>
+    </div>
+
+    <div class="stat-card">
+        <p class="muted">Active Complaints</p>
+        <div class="stat-number" style="color:#d97706;">
+            {{ active_complaints }}
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <p class="muted">Resolved / Closed</p>
+        <div class="stat-number" style="color:#15803d;">
+            {{ resolved_complaints }}
+        </div>
+    </div>
+</div>
+
+<!-- Customer Orders -->
+<div class="card">
+    <h2>My Orders</h2>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Order Date</th>
+                    <th>Order Status</th>
+                    <th>Payment Status</th>
+                    <th>Complaint</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td><strong>ORD{{ order.id }}</strong></td>
+                    <td>{{ order.product.name }}</td>
+                    <td>₹{{ order.product.price }}</td>
+                    <td>{{ order.order_date|date:"d M Y" }}</td>
+
+                    <td>
+                        <span class="badge">
+                            {{ order.get_status_display|default:order.status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ order.get_payment_status_display|default:order.payment_status }}
+                    </td>
+
+                    <td>
+                        {% if order.existing_complaint_id %}
+                            <button type="button" class="btn" disabled
+                                style="background:#94a3b8; cursor:not-allowed;">
+                                Already Raised
+                            </button>
+
+                            <br>
+
+                            <a href="{% url 'customer_complaint_detail' order.existing_complaint_id %}">
+                                View CMP{{ order.existing_complaint_id }}
+                            </a>
+                        {% else %}
+                            <a href="{% url 'raise_complaint' order.id %}" class="btn">
+                                Raise Complaint
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty">No orders available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Customer Complaints -->
+<div class="card">
+    <h2>My Complaints</h2>
+
+    <div class="table-container" id="complaint-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Complaint ID</th>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for complaint in complaints %}
+                <tr {% if not complaint.category or not complaint.priority %}data-ai-pending="true"{% endif %}>
+                    <td><strong>CMP{{ complaint.id }}</strong></td>
+
+                    <td>
+                        {% if complaint.order_id %}
+                            ORD{{ complaint.order_id }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>{{ complaint.order.product.name|default:"N/A" }}</td>
+                    <td>{{ complaint.description|truncatechars:50 }}</td>
+
+                    <td>
+                        {{ complaint.get_category_display|default:"Analyzing..." }}
+                    </td>
+
+                    <td>
+                        <span class="badge">
+                            {{ complaint.get_status_display }}
+                        </span>
+                    </td>
+
+                    <td>{{ complaint.created_at|date:"d M Y" }}</td>
+
+                    <td>
+                        <a href="{% url 'customer_complaint_detail' complaint.id %}" class="btn">
+                            View / Reply
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty">
+                        No complaints registered.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

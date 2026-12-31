@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | ResolveAI{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="auth-card">
+
+        <h2 class="text-center">ResolveAI</h2>
+
+        <p class="text-center text-muted">
+            Login to your account
+        </p>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <!-- Login error messages -->
+            {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+
+                    {{ form.non_field_errors }}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Role selection -->
+            <div class="mb-3">
+
+                <label
+                    for="id_role"
+                    class="form-label"
+                >
+
+                    Login As
+
+                </label>
+
+                {{ form.role }}
+
+                {% if form.role.errors %}
+
+                    <div class="text-danger">
+
+                        {{ form.role.errors }}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Username -->
+            <div class="mb-3">
+
+                <label
+                    for="id_username"
+                    class="form-label"
+                >
+
+                    Username
+
+                </label>
+
+                <input
+
+                    type="text"
+
+                    name="username"
+
+                    id="id_username"
+
+                    class="form-control"
+
+                    placeholder="Enter your username"
+
+                    value="{{ form.username.value|default_if_none:'' }}"
+
+                    autocomplete="username"
+
+                    required
+
+                >
+
+                {% if form.username.errors %}
+
+                    <div class="text-danger">
+
+                        {{ form.username.errors }}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Password -->
+            <div class="mb-3">
+
+                <label
+                    for="id_password"
+                    class="form-label"
+                >
+
+                    Password
+
+                </label>
+
+                <input
+
+                    type="password"
+
+                    name="password"
+
+                    id="id_password"
+
+                    class="form-control"
+
+                    placeholder="Enter your password"
+
+                    autocomplete="current-password"
+
+                    required
+
+                >
+
+                {% if form.password.errors %}
+
+                    <div class="text-danger">
+
+                        {{ form.password.errors }}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Login button -->
+            <button
+
+                type="submit"
+
+                class="btn btn-primary w-100"
+
+            >
+
+                Login
+
+            </button>
+
+        </form>
+
+        <p class="text-center mt-3">
+            Don't have an account?
+            <a href="{% url 'register' %}">Register</a>
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

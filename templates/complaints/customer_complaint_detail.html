@@ -1,0 +1,231 @@
+{% extends "resolve_panel/base.html" %} {% block title %}Complaint CMP {{complaint.id }}
+{% endblock %} {% block content %}
+
+<style>
+  .conversation {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+  }
+
+  .chat-message {
+    max-width: 75%;
+    padding: 15px 20px;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .customer-message {
+    background: #d9f5ec;
+    align-self: flex-end;
+    border-bottom-right-radius: 3px;
+  }
+
+  .agent-message {
+    background: #edf2f7;
+    align-self: flex-start;
+    border-bottom-left-radius: 3px;
+  }
+
+  .message-time {
+    display: block;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 8px;
+  }
+
+  .message-sender {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+  }
+
+  @media (max-width: 600px) {
+    .chat-message {
+      max-width: 95%;
+    }
+  }
+</style>
+
+<!-- Page Heading -->
+<div class="page-header">
+  <div>
+    <a href="{% url 'dashboard' %}">← Back to Dashboard</a>
+    <h1>Complaint CMP{{ complaint.id }}</h1>
+    <p class="muted">
+      Registered on {{ complaint.created_at|date:"d M Y, h:i A" }}
+    </p>
+  </div>
+
+  <span class="badge">{{ complaint.get_status_display }}</span>
+</div>
+
+<!-- Order and Complaint Information -->
+<div class="grid">
+  <div class="card">
+    <h2>Order Information</h2>
+
+    <div class="row">
+      <span class="info-label">Order ID</span>
+      <strong>
+        {% if complaint.order_id %} ORD{{ complaint.order_id }} {% else %} N/A
+        {% endif %}
+      </strong>
+    </div>
+
+    <div class="row">
+      <span class="info-label">Product</span>
+      <strong>{{ complaint.order.product.name|default:"N/A" }}</strong>
+    </div>
+
+    <div class="row">
+      <span class="info-label">Product Price</span>
+      <span>
+        {% if complaint.order %} ₹{{ complaint.order.product.price }} {% else %}
+        N/A {% endif %}
+      </span>
+    </div>
+
+    <div class="row">
+      <span class="info-label">Order Status</span>
+      <span>{{ complaint.order.get_status_display|default:"N/A" }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Complaint Information</h2>
+
+    <div class="row">
+      <span class="info-label">Complaint ID</span>
+      <strong>CMP{{ complaint.id }}</strong>
+    </div>
+
+    <div class="row">
+      <span class="info-label">Category</span>
+      <span>{{ complaint.get_category_display|default:"Analyzing..." }}</span>
+    </div>
+
+    <div class="row">
+      <span class="info-label">Status</span>
+      <span class="badge">{{ complaint.get_status_display }}</span>
+    </div>
+
+    <div class="row">
+      <span class="info-label">Assigned Agent</span>
+      <strong>
+        {% if complaint.agent %} {{ complaint.agent.username }} {% else %}
+        Awaiting Assignment {% endif %}
+      </strong>
+    </div>
+  </div>
+</div>
+
+<!-- Original Complaint -->
+<div class="card">
+  <h2>Your Complaint</h2>
+  <p>{{ complaint.description|linebreaksbr }}</p>
+</div>
+
+<!-- Conversation History -->
+<div class="card">
+  <div class="page-header">
+    <h2>Conversation with Support</h2>
+    <a
+      href="{% url 'customer_complaint_detail' complaint.id %}"
+      class="btn btn-secondary"
+    >
+      Refresh
+    </a>
+  </div>
+
+  <div class="conversation">
+    {% for msg in thread %}
+        <div class="chat-message {% if msg.sender_id == request.user.id %}customer-message{% else %}agent-message{% endif %}">
+            <span class="message-sender">
+                {% if msg.sender_id == request.user.id %}
+                    You
+                {% else %}
+                    {{ msg.sender.username }} (Support Agent)
+                {% endif %}
+            </span>
+            <p>{{ msg.content|linebreaksbr }}</p>
+            <span class="message-time">
+                {{ msg.sent_at|date:"d M Y, h:i A" }}
+            </span>
+        </div>
+    {% empty %}
+        <div class="empty">
+            <p>No messages yet.</p>
+            <p>You can provide additional information below.</p>
+        </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Customer Reply -->
+{% if active %}
+<div class="card">
+  <h2>Send a Response</h2>
+
+  <form method="POST">
+    {% csrf_token %}
+
+    <textarea
+      name="reply"
+      rows="5"
+      maxlength="2000"
+      placeholder="Type your message here..."
+      required
+    ></textarea>
+
+    <button type="submit" class="btn">Send Message</button>
+  </form>
+</div>
+{% elif complaint.status == "resolved" %}
+
+<!-- Accept Resolution -->
+<div class="card">
+    <h2>Resolution Confirmation</h2>
+    <p>Your complaint has been marked as resolved by the support agent.</p>
+    <p class="muted">Are you satisfied with the resolution?</p>
+    <br>
+
+    <form method="POST" action="{% url 'update_complaint_status' complaint.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="close">
+
+        <button type="submit" class="btn" style="background:#15803d;"
+                onclick="return confirm('Accept resolution and close this complaint?')">
+            Accept Resolution
+        </button>
+    </form>
+</div>
+
+<!-- Reopen Complaint -->
+<div class="card">
+    <h2>Issue Still Unresolved?</h2>
+
+    <form method="POST" action="{% url 'update_complaint_status' complaint.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reopen">
+
+        <textarea name="reason" rows="4" maxlength="2000"
+                  placeholder="Explain why your issue is still unresolved..."
+                  required></textarea>
+
+        <button type="submit" class="btn" style="background:#b91c1c;">
+            Reopen Complaint
+        </button>
+    </form>
+</div>
+
+{% elif complaint.status == "closed" %}
+
+<div class="card">
+    <h2>Complaint Closed</h2>
+    <p>You have accepted the resolution. This complaint is now closed.</p>
+</div>
+
+{% endif %}
+{% endblock %}

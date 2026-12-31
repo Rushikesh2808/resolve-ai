@@ -1,0 +1,120 @@
+{% extends "resolve_panel/base.html" %} {% block title %} Admin Dashboard 
+{%endblock %} {% block content %}
+
+<div class="page-header">
+  <div>
+    <p class="muted">ADMINISTRATION</p>
+
+    <h1>Admin Dashboard</h1>
+
+    <p class="muted">
+      Welcome, {{ request.user.username }}. Manage your ResolveAI system.
+    </p>
+  </div>
+
+  <div class="actions">
+    <a href="{% url 'admin:password_change' %}" class="btn btn-secondary">
+      Change Password
+    </a>
+
+    <a href="{% url 'admin:index' %}" class="btn"> Django Admin </a>
+  </div>
+</div>
+
+<!-- Registered Django applications -->
+
+<div class="grid">
+  {% for app in apps %}
+
+  <div class="card">
+    <h2>
+      <a href="{{ app.app_url }}"> {{ app.name }} </a>
+    </h2>
+
+    {% for model in app.models %}
+
+    <div class="row">
+      <strong> {{ model.name|capfirst }} </strong>
+
+      <div class="actions">
+        {% if model.admin_url %}
+
+        <a href="{{ model.admin_url }}" class="btn btn-secondary">
+          {% if model.perms.change %} Manage {% else %} View {% endif %}
+        </a>
+
+        {% endif %} {% if model.add_url %}
+
+        <a href="{{ model.add_url }}" class="btn"> + Add </a>
+
+        {% endif %}
+      </div>
+    </div>
+
+    {% endfor %}
+  </div>
+
+  {% empty %}
+
+  <div class="card">
+    <p>No model permissions have been assigned to this account.</p>
+  </div>
+
+  {% endfor %}
+</div>
+
+<!-- Recent administrator activities -->
+
+<div class="card">
+  <h2>Recent Administrative Activities</h2>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Action</th>
+
+          <th>Record</th>
+
+          <th>Date and Time</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for entry in recent %}
+
+        <tr>
+          <td>
+            {% if entry.is_addition %}
+
+            <span class="badge low"> Added </span>
+
+            {% elif entry.is_deletion %}
+
+            <span class="badge high"> Deleted </span>
+
+            {% else %}
+
+            <span class="badge medium"> Updated </span>
+
+            {% endif %}
+          </td>
+
+          <td>{{ entry.object_repr }}</td>
+
+          <td>{{ entry.action_time|date:"d M Y, h:i A" }}</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+          <td colspan="3" class="empty">No recent activities available.</td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
